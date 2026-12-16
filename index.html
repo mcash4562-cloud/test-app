@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRIS Lens">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>IRIS Lens</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-state="idle" data-cam="0" data-conn="unknown">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.3-1.7M14.5 13.5a2.5 2.5 0 0 1-4.3 1.7"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-camoff" viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-tr" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.5 4 3 7 6 8M12 5c-.5 4-3.5 7.500-8 9M13 20l4-9 4 9M14.500 17h5"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></symbol>
+    <symbol id="i-kb" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+    <symbol id="i-mem" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></symbol>
+  </defs>
+</svg>
+
+<video id="cam" playsinline muted autoplay></video>
+<div class="shade"></div>
+<div id="camoff"><svg class="ic"><use href="#i-camoff"/></svg><p>Kamera ist aus</p><button class="btn" id="camon">Kamera einschalten</button></div>
+
+<main id="lens" hidden>
+  <header class="top">
+    <div id="live" class="pill"><i></i><b id="live-t">KAMERA AUS</b></div>
+    <span class="grow"></span>
+    <span id="conn" class="dot" title="Serververbindung"></span>
+    <span id="clock">--:--</span>
+    <button class="ib" id="b-flip" aria-label="Kamera wechseln"><svg class="ic"><use href="#i-flip"/></svg></button>
+    <button class="ib" id="b-cam" aria-label="Kamera an oder aus"><svg class="ic"><use href="#i-cam"/></svg></button>
+    <button class="ib" id="b-set" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg></button>
+  </header>
+
+  <div id="reticle" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <div id="stack">
+    <section id="navhud" class="card" hidden>
+      <div class="nv-arrow"><svg class="ic" id="nv-arr"><use href="#i-arrow"/></svg></div>
+      <div class="nv-txt"><b id="nv-t">–</b><small id="nv-s">–</small><small id="nv-w"></small></div>
+      <button class="ib sm" id="nv-stop" aria-label="Navigation beenden"><svg class="ic"><use href="#i-stop"/></svg></button>
+    </section>
+    <section id="tr" class="card" hidden>
+      <div class="tr-h"><span id="tr-lang"></span><span class="grow"></span>
+        <button class="ib sm" id="tr-say" aria-label="Vorlesen"><svg class="ic"><use href="#i-vol"/></svg></button>
+        <button class="ib sm" id="tr-x" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div id="tr-out"></div><div id="tr-src"></div>
+    </section>
+  </div>
+
+  <div id="bubble" hidden><div id="b-me"></div><div id="b-ai"></div><div id="b-act"></div></div>
+  <div id="chips"><button data-q="Was sehe ich gerade?">Was sehe ich?</button><button data-q="Lies den Text vor, den du siehst, und übersetze ihn.">Text lesen</button><button data-q="Merk dir die Adresse oder Information, die du gerade siehst.">Merk dir das</button></div>
+  <div id="typebar" hidden><input id="typein" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Frag IRIS …" aria-label="Nachricht"><button class="ib" id="typego" aria-label="Senden"><svg class="ic"><use href="#i-send"/></svg></button></div>
+
+  <div id="status" aria-live="polite">Bereit</div>
+  <footer class="bar">
+    <button class="ib big" id="b-tr" aria-label="Live-Übersetzung"><svg class="ic"><use href="#i-tr"/></svg></button>
+    <button class="ib big" id="b-nav" aria-label="Navigation"><svg class="ic"><use href="#i-nav"/></svg></button>
+    <button id="orb" aria-label="Sprechen"><span class="ring"></span><svg class="ic"><use href="#i-mic"/></svg></button>
+    <button class="ib big" id="b-type" aria-label="Tippen"><svg class="ic"><use href="#i-kb"/></svg></button>
+    <button class="ib big" id="b-mem" aria-label="Notizen und Gedächtnis"><svg class="ic"><use href="#i-mem"/></svg></button>
+  </footer>
+</main>
+
+<section id="start">
+  <div class="st-in">
+    <div class="logo"><span></span></div>
+    <h1>IRIS</h1>
+    <p class="sub">Deine intelligente Kontaktlinse. Sie sieht, was du siehst, versteht es und hilft dir.</p>
+    <div id="st-warn" class="warn" hidden></div>
+    <button class="btn pri" id="go">Lens aktivieren</button>
+    <button class="btn" id="go-voice">Nur Sprache, ohne Kamera</button>
+    <p class="fine">Safari fragt gleich nach Bewegungssensoren (Kompass für Richtungspfeile), Kamera und Mikrofon. Standort wird erst bei der Navigation abgefragt. Notizen bleiben auf diesem Gerät.</p>
+    <p class="fine" id="st-ios" hidden>Tipp: Teilen → „Zum Home-Bildschirm“ für den Vollbildmodus.</p>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+<div id="backdrop"></div>
+
+<!-- Gedächtnis -->
+<section class="sheet" id="sh-mem" aria-label="Gedächtnis">
+  <div class="sh-h"><h2>Gedächtnis</h2><button class="ib sm" data-close aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" id="mem-tabs"><button data-t="note" class="on">Notizen</button><button data-t="todo">To-dos</button><button data-t="verlauf">Verlauf</button></div>
+  <input id="mem-q" class="inp" type="search" placeholder="Durchsuchen …" aria-label="Gedächtnis durchsuchen">
+  <div class="row" id="mem-addrow"><input id="mem-new" class="inp" type="text" placeholder="Neu hinzufügen …" aria-label="Neuer Eintrag"><button class="btn sm" id="mem-add">Hinzufügen</button></div>
+  <div id="mem-list" class="list"></div>
+</section>
+
+<!-- Navigation -->
+<section class="sheet" id="sh-nav" aria-label="Navigation">
+  <div class="sh-h"><h2>Navigation</h2><button class="ib sm" data-close aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="row"><input id="nav-q" class="inp" type="search" enterkeyhint="search" placeholder="Ziel oder Adresse …" aria-label="Ziel"><button class="btn sm" id="nav-go">Suchen</button></div>
+  <div class="chiprow" id="nav-cats"></div>
+  <button class="btn" id="nav-home">Nach Hause</button>
+  <div id="nav-msg" class="msg"></div>
+  <div id="nav-list" class="list"></div>
+  <p class="fine">Echte Fußwege mit Sprachansagen. Karten- und Routendaten: OpenStreetMap, Nominatim, Overpass, OSRM.</p>
+</section>
+
+<!-- Einstellungen -->
+<section class="sheet" id="sh-set" aria-label="Einstellungen">
+  <div class="sh-h"><h2>Einstellungen</h2><button class="ib sm" data-close aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <label class="fld">Antwortsprache der KI<select id="s-reply" class="inp"></select></label>
+  <label class="fld">Übersetzen nach<select id="s-target" class="inp"></select></label>
+  <label class="fld sw">Sprachausgabe<input id="s-voice" type="checkbox"></label>
+  <label class="fld sw">Dauergespräch (ohne Tippen sprechen)<input id="s-cont" type="checkbox"></label>
+  <label class="fld sw">Übersetzungen automatisch vorlesen<input id="s-trspeak" type="checkbox"></label>
+  <label class="fld">Übersetzungs-Takt<select id="s-treval" class="inp"><option value="4000">Sparsam (alle 4 s)</option><option value="2500">Normal (alle 2,5 s)</option><option value="1500">Schnell (alle 1,5 s)</option></select></label>
+  <div class="fld" id="code-box">Zugangscode (falls auf dem Server gesetzt)<div class="row"><input id="s-code" class="inp" type="password" autocomplete="off" placeholder="Code"><button class="btn sm" id="s-codesave">Speichern</button></div></div>
+  <button class="btn" id="s-compass">Kompass aktivieren</button>
+  <h3>Diagnose</h3><pre id="diag"></pre>
+  <h3>Daten</h3>
+  <div class="row"><button class="btn sm" id="d-export">Exportieren</button><button class="btn sm" id="d-hist">Verlauf löschen</button><button class="btn sm danger" id="d-all">Alles löschen</button></div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Geheimnisse – niemals einchecken
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Vercel / Node
+.vercel
+node_modules
+npm-debug.log*
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+.idea
+.vscode

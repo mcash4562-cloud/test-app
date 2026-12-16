@@ -1,0 +1,13 @@
+{
+  "name": "iris-lens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IRIS Lens – KI-Kontaktlinsen-Simulation für iPhone Safari (Kamera, Sprache, Übersetzung, Navigation, Gedächtnis)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "test": "node --test",
+    "check": "node scripts/check.js"
+  }
+}
