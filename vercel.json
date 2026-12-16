@@ -1,11 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
-  "functions": {
-    "api/chat.js": {
-      "maxDuration": 60
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -26,7 +21,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/chat.js"
+      "destination": "/chat.js"
     }
   ]
 }
